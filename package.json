@@ -1,7 +1,7 @@
 {
   "name": "fastclick",
-  "version": "1.0.6",
-  "description": "Polyfill to remove click delays on browsers with touch UIs.",
+  "version": "1.1.0",
+  "description": "Polyfill to remove click delays on browsers with touch UIs. (community-revived build: see CHANGELOG.md)",
   "maintainers": [
     {
       "name": "Matthew Caruana Galizia",
@@ -24,9 +24,28 @@
     }
   ],
   "main": "lib/fastclick.js",
+  "module": "lib/fastclick.mjs",
+  "exports": {
+    ".": {
+      "import": "./lib/fastclick.mjs",
+      "require": "./lib/fastclick.js",
+      "default": "./lib/fastclick.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/node/*.test.js\"",
+    "build": "terser lib/fastclick.js -o build/fastclick.min.js --compress --mangle --comments /@preserve|@license|MIT|copyright/i"
+  },
   "repository": {
     "type": "git",
-    "url": "git://github.com/ftlabs/fastclick.git"
+    "url": "git+https://github.com/ftlabs/fastclick.git"
   },
   "keywords": [
     "fastclick",
@@ -45,5 +64,9 @@
   "implements": [
     "CommonJS/Modules/1.0"
   ],
-  "homepage": "https://github.com/ftlabs/fastclick"
+  "homepage": "https://github.com/ftlabs/fastclick",
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "terser": "^5.51.4"
+  }
 }

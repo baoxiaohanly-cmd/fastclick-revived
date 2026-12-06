@@ -4,6 +4,8 @@ FastClick is a simple, easy-to-use library for eliminating the 300ms delay betwe
 
 FastClick is developed by [FT Labs](http://labs.ft.com/), part of the Financial Times.
 
+> **Community-revived build (v1.1.0).** The upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) repository was archived in 2021 and has been unmaintained since. This repository keeps the original MIT-licensed codebase and API, fixes 12+ long-standing issues (see [CHANGELOG.md](CHANGELOG.md)), auto-disables itself on modern iOS where the tap delay no longer exists, adds an ESM build, and ships an automated Node test suite (41 tests). It is **not** an official FT release.
+
 *Note: As of late 2015 most mobile browsers - notably Chrome and Safari - no longer have a 300ms touch delay, so fastclick offers no benefit on newer browsers, and risks introducing [bugs](https://github.com/ftlabs/fastclick/issues) into your application. Consider carefully whether you really need to use it.*
 
 [Explication en français](http://maxime.sh/2013/02/supprimer-le-lag-des-clics-sur-mobile-avec-fastclick/).
@@ -78,7 +80,7 @@ attachFastClick(document.body);
 
 ### Minified ###
 
-Run `make` to build a minified version of FastClick using the Closure Compiler REST API. The minified file is saved to `build/fastclick.min.js` or you can [download a pre-minified version](https://origami-build.ft.com/bundles/js?modules=fastclick).
+Run `make build` (or `npm run build`) to build a minified version with [terser](https://github.com/terser/terser). The minified file is saved to `build/fastclick.min.js`. (The original build used the Closure Compiler REST API, which has since been retired.)
 
 Note: the pre-minified version is built using [our build service](http://origami.ft.com/docs/developer-guide/build-service/) which exposes the `FastClick` object through `Origami.fastclick` and will have the Browserify/CommonJS API (see above).
 
@@ -135,7 +137,42 @@ FastClick is designed to cope with many different browser oddities. Here are som
 
 ## Tests ##
 
-There are no automated tests. The files in `tests/` are manual reduced test cases. We've had a think about how best to test these cases, but they tend to be very browser/device specific and sometimes subjective which means it's not so trivial to test.
+This revival adds an automated test suite that runs on Node.js (≥ 18) with jsdom:
+
+```sh
+npm install
+npm test        # node --test "tests/node/*.test.js" — 41 tests
+```
+
+The suite simulates iOS / Android / BlackBerry / desktop user agents and synthetic touch events, and covers every fix listed in [CHANGELOG.md](CHANGELOG.md). The original `tests/*.html` files are kept as manual on-device regression fixtures (see [tests/README.md](tests/README.md)).
+
+## Options ##
+
+`FastClick.attach(layer, options)` accepts:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `touchBoundary` | `10` | Touchmove distance (px) beyond which a click is cancelled |
+| `tapDelay` | `200` | Minimum gap between taps for phantom-click prevention |
+| `tapTimeout` | `700` | Maximum duration of a tap |
+| `forceActive` | `false` | Attach listeners even where `FastClick.notNeeded()` reports them unnecessary |
+
+## Module formats ##
+
+* **Script tag / AMD / CommonJS**: `lib/fastclick.js` (unchanged UMD build).
+* **ESM / bundlers**: `lib/fastclick.mjs` — the default export is `FastClick.attach`, the named export `FastClick` is the constructor.
+
+## What's fixed in v1.1.0 ##
+
+See [CHANGELOG.md](CHANGELOG.md) for the full issue-by-issue mapping. Highlights:
+
+* `input[type=number]` no longer throws `InvalidStateError` on focus (upstream #358, the most-voted open issue).
+* Clicks and keyboards work again after iOS 11.3-style webview resumes with negative `event.timeStamp` (#549, #548).
+* FastClick now disables itself automatically on iOS 9.3+ with an optimized viewport, where Apple removed the tap delay (#450, #514).
+* No more `null is not an object` crashes when a bad layer is passed (#371), and calling the constructor without `new` works (#150).
+* Duplicate touch events from Android WebViews no longer produce double clicks (#71).
+* Taps that merely stop a momentum scroll no longer fire clicks (#227, #36).
+* `destroy()` now removes every listener and restores the original `onclick`.
 
 ## Credits and collaboration ##
 
