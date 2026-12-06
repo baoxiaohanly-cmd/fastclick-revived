@@ -1,5 +1,5 @@
 {
-  "name": "fastclick",
+  "name": "fastclick-revived",
   "version": "1.2.0",
   "description": "Polyfill to remove click delays on browsers with touch UIs. (community-revived build: see CHANGELOG.md)",
   "maintainers": [
@@ -41,7 +41,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node --test \"tests/node/*.test.js\"",
+    "test": "node --test tests/node/*.test.js",
     "build": "terser lib/fastclick.js -o build/fastclick.min.js --compress --mangle --comments /@preserve|@license|MIT|copyright/i"
   },
   "repository": {

@@ -71,10 +71,10 @@ $(function() {
 });
 ```
 
-If you're using Browserify or another CommonJS-style module system, the `FastClick.attach` function will be returned when you call `require('fastclick')`. As a result, the easiest way to use FastClick with these loaders is as follows:
+If you're using Browserify or another CommonJS-style module system, the `FastClick.attach` function will be returned when you call `require('fastclick-revived')`. As a result, the easiest way to use FastClick with these loaders is as follows:
 
 ```js
-var attachFastClick = require('fastclick');
+var attachFastClick = require('fastclick-revived');
 attachFastClick(document.body);
 ```
 
@@ -94,7 +94,7 @@ attachFastClick(document.body);
 FastClick has AMD (Asynchronous Module Definition) support. This allows it to be lazy-loaded with an AMD loader, such as [RequireJS](http://requirejs.org/). Note that when using the AMD style require, the full `FastClick` object will be returned, _not_ `FastClick.attach`
 
 ```js
-var FastClick = require('fastclick');
+var FastClick = require('fastclick-revived');
 FastClick.attach(document.body, options);
 ```
 
@@ -165,7 +165,8 @@ The suite simulates iOS / Android / BlackBerry / desktop user agents and synthet
 
 ## Bundlers & TypeScript ##
 
-* **webpack / Vite / Nuxt**: the package `exports` map routes `import 'fastclick'` to the ESM build and `require('fastclick')` to the UMD build; both work out of the box (issues #492, #607).
+* **npm**: `npm install fastclick-revived` — the original `fastclick` name on npm is held by the FT package; this revived build is published under `fastclick-revived`.
+* **webpack / Vite / Nuxt**: the package `exports` map routes `import 'fastclick-revived'` to the ESM build and `require('fastclick-revived')` to the UMD build; both work out of the box (issues #492, #607).
 * **TypeScript**: `lib/fastclick.d.ts` ships with the package via the `types` condition (issue #584).
 * **CDN**: `https://cdn.jsdelivr.net/gh/baoxiaohanly-cmd/fastclick-revived@v1.2.0/lib/fastclick.js` (unminified; build your own minified copy with `npm run build`).
 
