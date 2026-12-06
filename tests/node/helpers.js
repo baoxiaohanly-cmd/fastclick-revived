@@ -111,7 +111,8 @@ function mockTouchEvent(target, overrides) {
 	const touch = overrides.touch || mockTouch();
 	return {
 		type: overrides.type || 'touchstart',
-		timeStamp: overrides.timeStamp !== undefined ? overrides.timeStamp : 1000,
+		// 'in' check so tests can pass an explicit undefined/null timeStamp through
+		timeStamp: ('timeStamp' in overrides) ? overrides.timeStamp : 1000,
 		target: target,
 		targetTouches: overrides.multi
 			? [touch, mockTouch({ pageX: 60, pageY: 60 })]

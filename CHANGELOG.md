@@ -6,7 +6,7 @@ Upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) was archived on
 not received a code change since 2021-02-12 (last release: 1.0.6). This release is a community
 revival: the original ES5/UMD codebase and public API are preserved, with fixes for long-standing
 issues, performance and robustness improvements, an ESM build, and the first automated test suite
-in the project's history (41 tests, `npm test`).
+in the project's history (42 tests, `npm test`).
 
 ### Fixed (mapped to upstream issues)
 
@@ -32,7 +32,9 @@ in the project's history (41 tests, `npm test`).
 * **Loadable anywhere**: the module no longer throws when `navigator`/`window` are missing (Node.js, workers, SSR); `notNeeded()` returns true without a window.
 * **ESM build**: `lib/fastclick.mjs` plus package `exports`/`module` fields for bundlers and Node ESM. CJS/AMD/script-tag behaviour is unchanged.
 * **Build**: the Makefile no longer depends on the retired Closure Compiler REST API; `make build` / `npm run build` use terser locally.
-* **Tests**: first automated suite in project history — `tests/node/` (node:test + jsdom, 41 tests) simulating iOS/Android/BlackBerry/desktop UAs and synthetic touches; original manual HTML fixtures kept.
+* **Tests**: first automated suite in project history — `tests/node/` (node:test + jsdom, 42 tests) simulating iOS/Android/BlackBerry/desktop UAs and synthetic touches; original manual HTML fixtures kept.
+* **Defensive hardening** (found during pre-publish review): UA token matching uses `indexOf(...) >= 0` (tokens at UA start now match); `-ms-touch-action: manipulation` is respected like its unprefixed counterpart (IE10 double-tap-zoom opt-out); `onClick` guards a missing `event.target`; `onTouchStart` guards a missing `window.getSelection()`; the Android-2 hijack hack guards a missing `Event`; `sendClick` guards a missing `document`; on iOS 4 selects no longer receive a synthetic click (same rationale as #268); tap-delay comparisons require a non-negative delta so a clock-domain flip can never suppress taps permanently; passive-listener detection is cached and removes its probe listener correctly; `lastClickTime` starts at -Infinity so the first tap is never swallowed on zero-based clocks.
+* **Packaging hygiene**: removed the dead `bower.json`/`component.json` manifests; added a GitHub Actions workflow running the test suite and build; package metadata points at this revived repository.
 * **Docs**: options (`touchBoundary`, `tapDelay`, `tapTimeout`, new `forceActive`) documented in README.
 
 ### Behaviour changes to be aware of

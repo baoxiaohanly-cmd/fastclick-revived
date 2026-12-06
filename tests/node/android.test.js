@@ -88,7 +88,7 @@ test('text input on Android focuses with plain focus() (no setSelectionRange)', 
 	assert.strictEqual(result.endEv.defaultPrevented, true);
 });
 
-test('duplicate touchstart/touchend from a WebView are swallowed (issue #71)', () => {
+test('duplicate touch events from a WebView produce exactly one click (issue #71)', () => {
 	const button = document.createElement('button');
 	const layer = makeLayer(button);
 	const fc = attach(layer);
@@ -97,17 +97,27 @@ test('duplicate touchstart/touchend from a WebView are swallowed (issue #71)', (
 
 	// Android WebViews report identifier 0 for every touch.
 	const touch = mockTouch({ identifier: 0 });
+	function ev(type, ts) {
+		return mockTouchEvent(button, { type: type, touch: touch, timeStamp: ts });
+	}
 
-	fc.onTouchStart(mockTouchEvent(button, { touch: touch, timeStamp: 5000 }));
+	// Ordering A: duplicated touchstart before the touchend (ts, ts, te).
+	fc.onTouchStart(ev('touchstart', 5000));
 	assert.strictEqual(fc.trackingClick, true);
+	fc.onTouchStart(ev('touchstart', 5000));
+	assert.strictEqual(fc.trackingClickStart, 5000, 'duplicate touchstart must not reset tracking');
+	fc.onTouchEnd(ev('touchend', 5050));
+	assert.strictEqual(clicks.value, 1, 'duplicated touchstart must produce exactly one click');
 
-	// Exact duplicate of the same touchstart (same identifier, timestamp, position)
-	// must not reset the tracking state.
-	fc.onTouchStart(mockTouchEvent(button, { touch: touch, timeStamp: 5000 }));
-	assert.strictEqual(fc.trackingClickStart, 5000, 'duplicate must not reset tracking');
+	// A duplicated touchend after the click was sent must not produce another.
+	fc.onTouchEnd(ev('touchend', 5050));
+	assert.strictEqual(clicks.value, 1, 'duplicated touchend must not produce another click');
 
-	fc.onTouchEnd(mockTouchEvent(button, { touch: touch, timeStamp: 5050 }));
-	assert.strictEqual(clicks.value, 1, 'duplicate events must produce exactly one click');
+	// Ordering B: the whole pair redelivered (ts, te, ts, te). The second cycle
+	// carries the exact same key and must be swallowed entirely.
+	fc.onTouchStart(ev('touchstart', 5000));
+	fc.onTouchEnd(ev('touchend', 5050));
+	assert.strictEqual(clicks.value, 1, 'redelivered touch pair redelivery must not produce a second click');
 
 	// A genuinely new tap still works.
 	tap(fc, button, { startTs: 6000, endTs: 6050 });

@@ -81,6 +81,22 @@ test('focus() still places the caret via setSelectionRange for text-like inputs'
 	assert.strictEqual(focusCalls, 0);
 });
 
+test('focus() keeps caret-at-end for textarea on iOS (allowlist special case)', () => {
+	const fc = attach(makeLayer());
+	const textarea = document.createElement('textarea');
+	textarea.value = 'hello';
+
+	const calls = [];
+	textarea.setSelectionRange = function (s, e) { calls.push([s, e]); };
+	let focusCalls = 0;
+	textarea.focus = function () { focusCalls += 1; };
+
+	fc.focus(textarea);
+
+	assert.deepStrictEqual(calls, [[5, 5]]);
+	assert.strictEqual(focusCalls, 0);
+});
+
 test('focus() falls back to plain focus for date/time/month/email/range/color/week (#160, #486, #358)', () => {
 	const fc = attach(makeLayer());
 	['email', 'date', 'time', 'month', 'range', 'color', 'week'].forEach(function (type) {
@@ -149,7 +165,6 @@ test('invalid timestamps (NaN, undefined) fall back to a working clock', () => {
 		const fc = attach(layer);
 		const clicks = counter();
 		button.addEventListener('click', function () { clicks.increment(); });
-		fc.lastClickTime = -1;
 
 		const touch = mockTouch();
 		fc.onTouchStart(mockTouchEvent(button, { touch: touch, timeStamp: ts }));
@@ -211,28 +226,14 @@ test('scroll drift below the 5px threshold does not cancel the tap', () => {
 	button.addEventListener('click', function () { clicks.increment(); });
 
 	const touch = mockTouch();
-	fc.onTouchStart(mockTouchEvent(button, { touch: touch, timeStamp: 31000 }));
+	fc.onTouchStart(mockTouchEvent(button, { touch: touch, timeStamp: 32000 }));
 
+	// 3px of drift is below the 5px threshold: the tap must survive.
 	Object.defineProperty(env.window, 'pageYOffset', { value: 3, configurable: true });
 	try {
-		const result = tap(fc, button, {});
-		// reuse the same touch? no – tap() makes a new one; do it manually instead:
-		assert.ok(true);
-	} finally {
-		Object.defineProperty(env.window, 'pageYOffset', { value: 0, configurable: true });
-	}
-
-	// Manual sequence with the recorded touch so scrollStartY stays comparable:
-	const fc2 = attach(makeLayer(button.cloneNode(false)));
-	const clicks2 = counter();
-	button.addEventListener('click', function () { clicks2.increment(); });
-	const touch2 = mockTouch();
-	fc2.onTouchStart(mockTouchEvent(button, { touch: touch2, timeStamp: 32000 }));
-	Object.defineProperty(env.window, 'pageYOffset', { value: 3, configurable: true });
-	try {
-		const endEv = mockTouchEvent(button, { touch: touch2, timeStamp: 32050 });
-		fc2.onTouchEnd(endEv);
-		assert.strictEqual(clicks2.value, 1, '3px drift must not cancel a tap');
+		const endEv = mockTouchEvent(button, { touch: touch, timeStamp: 32050 });
+		fc.onTouchEnd(endEv);
+		assert.strictEqual(clicks.value, 1, '3px drift must not cancel a tap');
 	} finally {
 		Object.defineProperty(env.window, 'pageYOffset', { value: 0, configurable: true });
 	}

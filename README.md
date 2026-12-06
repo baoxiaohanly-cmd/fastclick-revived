@@ -4,7 +4,7 @@ FastClick is a simple, easy-to-use library for eliminating the 300ms delay betwe
 
 FastClick is developed by [FT Labs](http://labs.ft.com/), part of the Financial Times.
 
-> **Community-revived build (v1.1.0).** The upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) repository was archived in 2021 and has been unmaintained since. This repository keeps the original MIT-licensed codebase and API, fixes 12+ long-standing issues (see [CHANGELOG.md](CHANGELOG.md)), auto-disables itself on modern iOS where the tap delay no longer exists, adds an ESM build, and ships an automated Node test suite (41 tests). It is **not** an official FT release.
+> **Community-revived build (v1.1.0).** The upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) repository was archived in 2021 and has been unmaintained since. This repository keeps the original MIT-licensed codebase and API, fixes 12+ long-standing issues (see [CHANGELOG.md](CHANGELOG.md)), auto-disables itself on modern iOS where the tap delay no longer exists, adds an ESM build, and ships an automated Node test suite (42 tests). It is **not** an official FT release.
 
 *Note: As of late 2015 most mobile browsers - notably Chrome and Safari - no longer have a 300ms touch delay, so fastclick offers no benefit on newer browsers, and risks introducing [bugs](https://github.com/ftlabs/fastclick/issues) into your application. Consider carefully whether you really need to use it.*
 
@@ -141,7 +141,7 @@ This revival adds an automated test suite that runs on Node.js (≥ 18) with jsd
 
 ```sh
 npm install
-npm test        # node --test "tests/node/*.test.js" — 41 tests
+npm test        # node --test "tests/node/*.test.js" — 42 tests
 ```
 
 The suite simulates iOS / Android / BlackBerry / desktop user agents and synthetic touch events, and covers every fix listed in [CHANGELOG.md](CHANGELOG.md). The original `tests/*.html` files are kept as manual on-device regression fixtures (see [tests/README.md](tests/README.md)).
