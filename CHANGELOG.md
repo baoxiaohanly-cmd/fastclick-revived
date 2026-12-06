@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.2.0 — issue & PR backlog burn-down (2026-12-06)
+
+Second community-revival release: burns down the remaining actionable upstream issues and open
+pull requests on ftlabs/fastclick. 52 tests, all passing; `lib/fastclick.d.ts` shipped.
+
+### Fixed (upstream issues / PRs)
+
+| Issue / PR | Problem | Fix |
+| --- | --- | --- |
+| [#574](https://github.com/ftlabs/fastclick/issues/574) (10 👍) | Chrome's passive-by-default intervention on body-attached touchstart/touchmove silently ignored `preventDefault()` and flooded the console with "[Intervention]" warnings | touchstart/touchend/touchcancel register with an explicit `{passive: false}` wherever option bags are supported |
+| [#508](https://github.com/ftlabs/fastclick/issues/508) / PR [#509](https://github.com/ftlabs/fastclick/pull/509) | `touch.identifier` threw when `targetTouches` was empty | onTouchStart bails out when no touch is present |
+| [#604](https://github.com/ftlabs/fastclick/issues/604) | Shadow DOM contents unclickable on iOS: touch events retarget to the host | event targets resolved through `composedPath()` when available |
+| [#408](https://github.com/ftlabs/fastclick/issues/408), [#417](https://github.com/ftlabs/fastclick/issues/417), [#476](https://github.com/ftlabs/fastclick/issues/476) / PRs [#381](https://github.com/ftlabs/fastclick/pull/381), [#449](https://github.com/ftlabs/fastclick/pull/449), [#211](https://github.com/ftlabs/fastclick/pull/211) | synthetic clicks broke caret/focus in contenteditable regions (Draft.js et al.) | contenteditable targets are focused natively; the real click passes through |
+| [#376](https://github.com/ftlabs/fastclick/issues/376) | reset inputs treated as focusable text fields, breaking form reset | `input[type=reset]` joins the submit/button control list |
+| PRs [#320](https://github.com/ftlabs/fastclick/pull/320), [#286](https://github.com/ftlabs/fastclick/pull/286) | horizontal scroll drift did not cancel taps (vertical only) | `scrollStartX` recorded and checked with the same 5px threshold |
+| [#588](https://github.com/ftlabs/fastclick/issues/588), [#589](https://github.com/ftlabs/fastclick/issues/589) / PR [#308](https://github.com/ftlabs/fastclick/pull/308) | frameworks/webviews listening for mousedown/mouseup got nothing (preventDefault suppresses compat mouse events) | new opt-in `simulateMouseEvents` option replays mousedown → mouseup → click |
+| PRs [#403](https://github.com/ftlabs/fastclick/pull/403), [#448](https://github.com/ftlabs/fastclick/pull/448) | `needsclick`/`needsfocus` only honoured the exact tapped node | both classes now apply to a whole subtree (ancestor walk) |
+| [#387](https://github.com/ftlabs/fastclick/issues/387) / PRs [#195](https://github.com/ftlabs/fastclick/pull/195), [#452](https://github.com/ftlabs/fastclick/pull/452) | taps on SVG elements errored / never synthesised a click | covered by the classList-based checks (v1.1.0); now regression-tested |
+| [#584](https://github.com/ftlabs/fastclick/issues/584), [#492](https://github.com/ftlabs/fastclick/issues/492), [#607](https://github.com/ftlabs/fastclick/issues/607) | no TypeScript types; bundler (webpack/Nuxt) friction | `lib/fastclick.d.ts` shipped + `types` in package exports; ESM entry documented |
+
+### Resolved by v1.1.0 (verified, no new work needed)
+
+#511, #530, #567, #571 (focus/`InvalidStateError` family → selection allowlist), #398 (= #150 constructor guard), #196 (device clock forward/back → `delta >= 0` guard), #405 (the Origami/`CustomEvent` line died with the Closure REST build), #608 (BlackBerry UA → #251 fix), #546/#550/#554/#557/#562/#564 (iOS 11.3 timestamp family → timestamp sanitisation), #558/#576/#581/#585/#360/#361/#328/#307/#415 (input-type exclusion family → allowlist), #473 (textarea caret), #494 (destroy restore), #479 (`targetElement` guards).
+
+### Won't fix / not actionable (reasons)
+
+* #534 (`:active` delay): browser CSS behaviour on touch devices, not library code.
+* #586 (audio in Vue on iOS): synthetic clicks are untrusted by design; media playback requires a real user gesture — drive media from touchstart/touchend instead.
+* #482: reporter confirms fine on real devices (Chrome emulator warning only).
+* #186, #592, #573: framework-specific reports with no reproducible library defect.
+* #566, #580, #582, #609: no reproducible defect in the current code; label/select/input paths are regression-tested.
+* #502, #495, #422 ("is this project dead?"): answered by this revival.
+* #579 (logo), #536 (CDN): non-code; a CDN note is added to the README instead.
+
+### Behaviour changes
+
+* touchstart/touchend/touchcancel listeners are registered with `{passive: false}` where supported (fixes the issue #574 console spam and silently-ignored `preventDefault()`; no other functional change).
+* `needsclick`/`needsfocus` now inherit down the tree — wrappers carrying these classes make every descendant native (the requested upstream behaviour, PRs #403/#448).
+* contenteditable taps no longer synthesise a click; the native click (with its delay) remains.
+* New option `simulateMouseEvents` (default `false`).
+
 ## 1.1.0 — community revival (2026-12-06)
 
 Upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) was archived on GitHub and has

@@ -6,7 +6,7 @@ FastClick is developed by [FT Labs](http://labs.ft.com/), part of the Financial 
 
 > **Community-revived build (v1.1.0).** The upstream [ftlabs/fastclick](https://github.com/ftlabs/fastclick) repository was archived in 2021 and has been unmaintained since. This repository keeps the original MIT-licensed codebase and API, fixes 12+ long-standing issues (see [CHANGELOG.md](CHANGELOG.md)), auto-disables itself on modern iOS where the tap delay no longer exists, adds an ESM build, and ships an automated Node test suite (42 tests). It is **not** an official FT release.
 
-*Note: As of late 2015 most mobile browsers - notably Chrome and Safari - no longer have a 300ms touch delay, so fastclick offers no benefit on newer browsers, and risks introducing [bugs](https://github.com/ftlabs/fastclick/issues) into your application. Consider carefully whether you really need to use it.*
+*Note (corrected, issue #575): the 300ms touch delay only disappeared on pages with an optimized viewport (`width=device-width` or `user-scalable=no`). Pages without one still carry the delay on most mobile browsers — that is exactly when FastClick still matters. Since v1.1.0 FastClick also disables itself automatically on iOS 9.3+ optimized pages, where the delay no longer exists.*
 
 [Explication en français](http://maxime.sh/2013/02/supprimer-le-lag-des-clics-sur-mobile-avec-fastclick/).
 
@@ -156,11 +156,32 @@ The suite simulates iOS / Android / BlackBerry / desktop user agents and synthet
 | `tapDelay` | `200` | Minimum gap between taps for phantom-click prevention |
 | `tapTimeout` | `700` | Maximum duration of a tap |
 | `forceActive` | `false` | Attach listeners even where `FastClick.notNeeded()` reports them unnecessary |
+| `simulateMouseEvents` | `false` | Dispatch `mousedown`/`mouseup` around the synthetic click, for frameworks and webviews that listen for mouse events (issues #588, #589) |
 
 ## Module formats ##
 
 * **Script tag / AMD / CommonJS**: `lib/fastclick.js` (unchanged UMD build).
 * **ESM / bundlers**: `lib/fastclick.mjs` — the default export is `FastClick.attach`, the named export `FastClick` is the constructor.
+
+## Bundlers & TypeScript ##
+
+* **webpack / Vite / Nuxt**: the package `exports` map routes `import 'fastclick'` to the ESM build and `require('fastclick')` to the UMD build; both work out of the box (issues #492, #607).
+* **TypeScript**: `lib/fastclick.d.ts` ships with the package via the `types` condition (issue #584).
+* **CDN**: `https://cdn.jsdelivr.net/gh/baoxiaohanly-cmd/fastclick-revived@v1.2.0/lib/fastclick.js` (unminified; build your own minified copy with `npm run build`).
+
+## What's fixed in v1.2.0 ##
+
+Second burn-down of the upstream backlog (see [CHANGELOG.md](CHANGELOG.md)):
+
+* Console flooded with Chrome `[Intervention]` passive-listener warnings and silently-ignored `preventDefault()` on body-attached listeners (issue #574, 10 👍).
+* Crashes on empty `targetTouches` (issue #508).
+* Shadow DOM contents unclickable on iOS (issue #604).
+* Broken caret/focus in contenteditable regions such as Draft.js (issues #408, #417, #476).
+* Reset inputs that never reset (issue #376).
+* `needsclick`/`needsfocus` now apply to whole subtrees (upstream PRs #403, #448).
+* Horizontal scroll drift cancels taps (upstream PRs #320, #286).
+* New `simulateMouseEvents` option for mouse-event listeners (issues #588, #589).
+* TypeScript types shipped (issue #584).
 
 ## What's fixed in v1.1.0 ##
 

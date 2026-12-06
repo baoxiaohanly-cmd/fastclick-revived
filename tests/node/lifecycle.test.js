@@ -55,7 +55,7 @@ test('destroy() is safe to call twice and without a preceding onclick', () => {
 	});
 });
 
-test('touchmove is registered passively where supported (perf)', () => {
+test('touch listeners carry explicit passive flags (perf + issue #574 fix)', () => {
 	const layer = makeLayer();
 	const optionsByType = {};
 	const origAdd = layer.addEventListener;
@@ -68,10 +68,12 @@ test('touchmove is registered passively where supported (perf)', () => {
 
 	assert.deepStrictEqual(optionsByType['touchmove'], { passive: true },
 		'touchmove never calls preventDefault and must be passive');
-	assert.strictEqual(optionsByType['touchstart'], false,
-		'touchstart calls preventDefault for phantom-click prevention');
-	assert.strictEqual(optionsByType['touchend'], false,
-		'touchend calls preventDefault to suppress native clicks');
+	assert.deepStrictEqual(optionsByType['touchstart'], { passive: false },
+		'touchstart calls preventDefault and must not be treated as passive by default (issue #574)');
+	assert.deepStrictEqual(optionsByType['touchend'], { passive: false },
+		'touchend calls preventDefault and must not be treated as passive by default (issue #574)');
+	assert.deepStrictEqual(optionsByType['touchcancel'], { passive: false },
+		'touchcancel shares the explicit non-passive registration');
 	assert.strictEqual(optionsByType['click'], true,
 		'click listener stays in capture phase');
 });
@@ -81,7 +83,7 @@ test('module exports are backwards compatible (CommonJS)', () => {
 	assert.strictEqual(typeof mod, 'function', 'module.exports should be FastClick.attach');
 	assert.strictEqual(mod, mod.FastClick.attach);
 	assert.strictEqual(typeof mod.FastClick, 'function');
-	assert.strictEqual(mod.FastClick.version, '1.1.0');
+	assert.strictEqual(mod.FastClick.version, '1.2.0');
 	assert.strictEqual(mod, env.attach, 'same instance as the test environment load');
 });
 

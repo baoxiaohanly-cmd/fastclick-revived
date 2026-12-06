@@ -1,6 +1,6 @@
 {
   "name": "fastclick",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Polyfill to remove click delays on browsers with touch UIs. (community-revived build: see CHANGELOG.md)",
   "maintainers": [
     {
@@ -27,6 +27,7 @@
   "module": "lib/fastclick.mjs",
   "exports": {
     ".": {
+      "types": "./lib/fastclick.d.ts",
       "import": "./lib/fastclick.mjs",
       "require": "./lib/fastclick.js",
       "default": "./lib/fastclick.js"
@@ -68,5 +69,6 @@
   "devDependencies": {
     "jsdom": "^31.0.1",
     "terser": "^5.51.4"
-  }
+  },
+  "types": "./lib/fastclick.d.ts"
 }
