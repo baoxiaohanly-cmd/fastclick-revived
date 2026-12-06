@@ -21,8 +21,20 @@ export class FastClick {
 
 	layer: EventTarget;
 	trackingClick: boolean;
+	trackingClickStart: number;
 	targetElement: EventTarget | null;
 	cancelNextClick: boolean;
+	tapDelay: number;
+	tapTimeout: number;
+	touchBoundary: number;
+	simulateMouseEvents: boolean;
+	touchStartX: number;
+	touchStartY: number;
+	scrollStartX: number;
+	scrollStartY: number;
+	lastClickTime: number;
+	lastTouchKey: string | null;
+	lastTouchIdentifier: number;
 
 	onTouchStart(event: Event): boolean;
 	onTouchMove(event: Event): boolean;
@@ -49,10 +61,11 @@ export class FastClick {
 
 /**
  * FastClick.attach — the default (and CommonJS) export. Attaches FastClick
- * to `layer`. The constructor is available as the `FastClick` property.
+ * to `layer` and returns the instance. The constructor is available as the
+ * `FastClick` property.
  */
 export interface AttachFn {
-	(layer: EventTarget, options?: FastClickOptions): void;
+	(layer: EventTarget, options?: FastClickOptions): FastClick;
 	FastClick: typeof FastClick;
 }
 
